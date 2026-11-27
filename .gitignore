@@ -1,4 +1,5 @@
 .vscode
+.idea
 bin
 
 # ! .gitignore from https://github.com/github/gitignore/blob/main/Java.gitignore

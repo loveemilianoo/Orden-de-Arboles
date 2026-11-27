@@ -1,29 +1,37 @@
+import java.util.List;
+import java.util.ArrayList;
 
 public class ArbolExpresion {
     public NodoExpresion raiz;
     public int posicion;
-    public String[] tokens;
-
-    public boolean operador(String token) {
-        return token.equals("+") || token.equals("-") || token.equals("*") || token.equals("/") || token.equals("div")
-                || token.equals("mod") || token.equals("^");
-    }
+    public Token[] tokens;
 
     public ArbolExpresion(String expresionFija) {
         this.tokens = Tokenizer.tokenize(expresionFija);
         this.posicion = 0;
         this.raiz = expresion();
 
-        if (posicion < tokens.length){
-            throw new RuntimeException("Tokens sobrando "+tokens[posicion]);
+        if (posicion < tokens.length) {
+            throw new RuntimeException("Tokens sobrando " + tokens[posicion]);
         }
+    }
+
+    private boolean esOperador(String... validos) {
+        if (posicion >= tokens.length || tokens[posicion].type != TokenType.OPERAND) {
+            return false;
+        }
+        for (String v : validos) {
+            if (tokens[posicion].value.equals(v)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public NodoExpresion expresion() {
         NodoExpresion nodo = termino();
-        while (posicion < tokens.length && (tokens[posicion].equals("+") || tokens[posicion].equals("-"))) {
-            String operador = tokens[posicion];
-            posicion++;
+        while (esOperador("+", "-")) {
+            Token operador = tokens[posicion++];
             NodoExpresion der = termino();
             nodo = new NodoExpresion(operador, nodo, der);
         }
@@ -32,21 +40,18 @@ public class ArbolExpresion {
 
     public NodoExpresion termino() {
         NodoExpresion nodo = exponente();
-        while (posicion < tokens.length && (tokens[posicion].equals("*") || tokens[posicion].equals("/")
-                || tokens[posicion].equals("div") || tokens[posicion].equals("mod"))) {
-            String operador = tokens[posicion];
-            posicion++;
+        while (esOperador("*", "/", "div", "mod")) {
+            Token operador = tokens[posicion++];
             NodoExpresion der = exponente();
             nodo = new NodoExpresion(operador, nodo, der);
         }
         return nodo;
     }
 
-    public NodoExpresion exponente(){
+    public NodoExpresion exponente() {
         NodoExpresion nodo = factor();
-        while (posicion < tokens.length && tokens[posicion].equals("^")){
-            String operador = tokens[posicion];
-            posicion++;
+        while (esOperador("^")) {
+            Token operador = tokens[posicion++];
             NodoExpresion der = factor();
             nodo = new NodoExpresion(operador, nodo, der);
         }
@@ -54,24 +59,28 @@ public class ArbolExpresion {
     }
 
     public NodoExpresion factor() {
-        if (posicion >= tokens.length){
+        if (posicion >= tokens.length) {
             throw new RuntimeException("Expresion incompleta");
         }
 
-        String token = tokens[posicion];
+        Token token = tokens[posicion];
 
-        if (token.equals("(")) {
+        if (token.value.equals("(")) {
             posicion++;
             NodoExpresion nodo = expresion();
-            if (posicion >= tokens.length || !tokens[posicion].equals(")")){
+            if (posicion >= tokens.length || !tokens[posicion].value.equals(")")) {
                 throw new RuntimeException("Parentesis no balanceado");
             }
             posicion++;
             return nodo;
-        } else {
-            posicion++;
-            return new NodoExpresion(token, null, null);
         }
+
+        if (token.type != TokenType.NUMERIC && token.type != TokenType.VARIABLE) {
+            throw new RuntimeException("Se esperaba un operando y se encontró: " + token);
+        }
+
+        posicion++;
+        return new NodoExpresion(token, null, null);
     }
 
     // ORDENES
@@ -79,12 +88,13 @@ public class ArbolExpresion {
     public String preOrden() {
         return preOrden(raiz);
     }
+
     public static String preOrden(NodoExpresion actual) {
         if (actual == null) {
             return "";
         }
         String preOrden = "";
-        preOrden += actual.valor + " ";
+        preOrden += actual.token + " ";
         preOrden += preOrden(actual.izq) + " ";
         preOrden += preOrden(actual.der) + " ";
         return preOrden;
@@ -94,21 +104,23 @@ public class ArbolExpresion {
     public String orden() {
         return orden(raiz);
     }
+
     public static String orden(NodoExpresion actual) {
         if (actual == null) {
             return "";
         }
         String orden = "";
         orden += orden(actual.izq) + " ";
-        orden += actual.valor + " ";
+        orden += actual.token + " ";
         orden += orden(actual.der) + " ";
         return orden;
     }
 
-    // POZOLE
+    // POSORDEN
     public String posOrden() {
         return posOrden(raiz);
     }
+
     public static String posOrden(NodoExpresion actual) {
         if (actual == null) {
             return "";
@@ -116,7 +128,22 @@ public class ArbolExpresion {
         String posOrden = "";
         posOrden += posOrden(actual.izq) + " ";
         posOrden += posOrden(actual.der) + " ";
-        posOrden += actual.valor + " ";
+        posOrden += actual.token + " ";
         return posOrden;
+    }
+
+    public List<NodoExpresion> posOrdenNodos() {
+        List<NodoExpresion> lista = new ArrayList<>();
+        posOrdenNodos(raiz, lista);
+        return lista;
+    }
+
+    private static void posOrdenNodos(NodoExpresion actual, List<NodoExpresion> lista) {
+        if (actual == null) {
+            return;
+        }
+        posOrdenNodos(actual.izq, lista);
+        posOrdenNodos(actual.der, lista);
+        lista.add(actual);
     }
 }

@@ -3,8 +3,8 @@ import java.util.List;
 
 public class Tokenizer {
 
-    public static String[] tokenize(String expresion) {
-        List<String> tokens = new ArrayList<>();
+    public static Token[] tokenize(String expresion) {
+        List<Token> tokens = new ArrayList<>();
 
         StringBuilder tokenActual = new StringBuilder();
 
@@ -13,26 +13,37 @@ public class Tokenizer {
 
             if (Character.isWhitespace(a)) {
                 if (tokenActual.length() > 0) {
-                    tokens.add(tokenActual.toString());
+                    tokens.add(new Token(tokenActual.toString(), classify(tokenActual.toString())));
                     tokenActual.setLength(0);
                 }
                 continue;
             }
-            if (a == '(' || a == ')' || a == '+' || a == '-' || a == '*' || a == '/' || a == '^') {
+            if ("()+-*/^".indexOf(a) >= 0) {
                 if (tokenActual.length() > 0) {
-                    tokens.add(tokenActual.toString());
+                    tokens.add(new Token(tokenActual.toString(), classify(tokenActual.toString())));
                     tokenActual.setLength(0);
                 }
-                tokens.add(String.valueOf(a));
-            } else if (Character.isLetterOrDigit(a)) {
-                tokenActual.append(a);
+                tokens.add(new Token(String.valueOf(a), (a == '(' || a == ')') ? TokenType.PAREN : TokenType.OPERAND));
             } else {
                 tokenActual.append(a);
             }
         }
         if (tokenActual.length() > 0) {
-            tokens.add(tokenActual.toString());
+            tokens.add(new Token(tokenActual.toString(), classify(tokenActual.toString())));
         }
-        return tokens.toArray(new String[0]);
+        return tokens.toArray(new Token[0]);
+    }
+
+    private static TokenType classify(String text) {
+        if (text.equalsIgnoreCase("div") || text.equalsIgnoreCase("mod")) {
+            return TokenType.OPERAND;
+        }
+        if (text.matches("\\d+(\\.\\d+)?")) {
+            return TokenType.NUMERIC;
+        }
+        if (text.matches("[A-Za-z_][A-Za-z0-9_]*")) {
+            return TokenType.VARIABLE;
+        }
+        return TokenType.UNKNOWN;
     }
 }

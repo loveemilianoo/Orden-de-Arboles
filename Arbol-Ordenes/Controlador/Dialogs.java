@@ -1,9 +1,19 @@
+import java.awt.Font;
 import javax.swing.JOptionPane;
+import javax.swing.JTextField;
+import javax.swing.UIManager;
 
 /**
  * Paquete para mostrar diálogos
  */
 public class Dialogs {
+
+    static {
+        Font font = new Font("SansSerif", Font.PLAIN, 20);
+        UIManager.put("OptionPane.messageFont", font);
+        UIManager.put("OptionPane.buttonFont", font);
+        UIManager.put("TextField.font", font);
+    }
 
     /**
      * Pide un texto al usuario
@@ -13,9 +23,10 @@ public class Dialogs {
      * @return EL texto ingresado por la ventana
      */
     public static String getString(String title, String message) {
-        String input = JOptionPane.showInputDialog(null, message, title, JOptionPane.QUESTION_MESSAGE);
-        return input;
-
+        JTextField field = new JTextField(30);
+        int result = JOptionPane.showConfirmDialog(null, new Object[] { message, field }, title,
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE);
+        return result == JOptionPane.OK_OPTION ? field.getText() : null;
     }
 
     /**
@@ -119,6 +130,16 @@ public class Dialogs {
 
         return expression.toLowerCase();
 
+    }
+
+    /**
+     * Muestra un arreglo de textos como mensaje
+     * 
+     * @param title    Título de la ventana
+     * @param messages Arreglo de mensajes a mostrar, El primero se muestra primero
+     */
+    public static void showDialog(String title, String[] messages) {
+        JOptionPane.showMessageDialog(null, messages, title, JOptionPane.INFORMATION_MESSAGE);
     }
 
     public static void main(String[] args) {

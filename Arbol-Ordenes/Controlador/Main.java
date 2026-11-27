@@ -1,8 +1,8 @@
-/*Programa realizado por el Equipo 4 de la materia de Matemáticas Discretas
- * con la profesora Lilian Karina Espinosa de los Monteros Heredia
+/*Programa realizado por el mejor equipo de compiladores para la materia de Compiladores
+ * con el profesor Felipe Camacho Mejia
  * Integrantes:
- * Héctor Jesús García Monroy
- * Gael Gonzáles Méndez
+ * Hernández Díaz Richard
+ * Gael González Méndez
  * Emiliano Hidalgo Gasca
  */
 
@@ -15,9 +15,8 @@ public class Main {
         Screen screen;
         TreePanel treePanel;
         ArbolExpresion arbol;
-        JButton preordenBtn;
-        JButton ordenBtn;
         JButton posordenBtn;
+        JButton evalBtn;
         String expresion;
 
         try {
@@ -37,28 +36,29 @@ public class Main {
             treePanel = new TreePanel(arbol);
 
             // ? Se crean los botones y se añade su función
-            // ? Botón pre-orden
-            preordenBtn = new JButton("Mostrar preorden");
-            preordenBtn.addActionListener(
-                    e -> Dialogs.showDialog("Recorrido en preorden", arbol.preOrden()));
-            // ? Botón orden
-            ordenBtn = new JButton("Mostrar orden");
-            ordenBtn.addActionListener(
-                    e -> Dialogs.showDialog("Recorrido en orden", arbol.orden()));
+
             // ? Botón pos-orden
             posordenBtn = new JButton("Mostrar posorden");
             posordenBtn.addActionListener(
                     e -> Dialogs.showDialog("Recorrido en posorden", arbol.posOrden()));
 
+            // ? Botón de evaluación
+            evalBtn = new JButton("Mostrar plan de ejecución");
+            evalBtn.addActionListener(
+                    e -> Dialogs.showDialog("Plan de ejecución", Evaluador.calculaPlanEvaluacion(arbol)));
+
             // ? Se añaden los componentes a la pantalla
             JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 10));
-            buttonPanel.add(preordenBtn);
-            buttonPanel.add(ordenBtn);
+
             buttonPanel.add(posordenBtn);
+            buttonPanel.add(evalBtn);
+
             screen.add(treePanel, BorderLayout.CENTER);
             screen.add(buttonPanel, BorderLayout.SOUTH);
 
             screen.showScreen();
+
+            evalBtn.doClick();
 
         } catch (Exception e) {
             Dialogs.showError("Error : " + e.getMessage());

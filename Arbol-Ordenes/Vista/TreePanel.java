@@ -1,4 +1,3 @@
-
 import javax.swing.*;
 
 import java.awt.*;
@@ -26,24 +25,21 @@ public class TreePanel extends JPanel {
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
         if (root != null) {
-            drawNode(g, root, getWidth() / 2, 30, getWidth() / 4);
+            drawNode(g, root, getWidth() / 2, 40, getWidth() / 5);
         }
     }
 
     private Color getNodeColor(NodoExpresion node) {
-
-        if ("+-*/^".indexOf(node.valor) >= 0 ||
-                "div".equalsIgnoreCase(node.valor) ||
-                "mod".equalsIgnoreCase(node.valor)) {
+        if (node.token.type == TokenType.OPERAND) {
             return Color.decode("#6040b0");
         }
-
-        if ("ABCDE".indexOf(node.valor) >= 0) {
+        if (node.token.type == TokenType.VARIABLE) {
             return Color.decode("#103015");
         }
-
+        if (node.token.type == TokenType.VARIABLE) {
+            return Color.decode("#a05010");
+        }
         return Color.BLACK;
-
     }
 
     private void drawNode(Graphics g, NodoExpresion node, int x, int y, int horizontalGap) {
@@ -53,7 +49,9 @@ public class TreePanel extends JPanel {
 
         g.fillOval(x - nodeRadius, y - nodeRadius, nodeRadius * 2, nodeRadius * 2);
         g.setColor(Color.WHITE);
-        String text = node.valor;
+        g.setFont(new Font("SansSerif", Font.BOLD, 18));
+        String text = node.token.value;
+
         g.drawString(text, x - g.getFontMetrics().stringWidth(text) / 2, y + 5);
 
         g.setColor(Color.BLACK);
@@ -63,7 +61,7 @@ public class TreePanel extends JPanel {
             int childX = x - horizontalGap;
             int childY = y + verticalGap;
             g.drawLine(x, y + nodeRadius, childX, childY - nodeRadius);
-            drawNode(g, node.izq, childX, childY, horizontalGap / 2);
+            drawNode(g, node.izq, childX, childY, Math.max(horizontalGap / 2, nodeRadius + 5));
         }
 
         // ? Dibuja hijo derecho
@@ -71,7 +69,7 @@ public class TreePanel extends JPanel {
             int childX = x + horizontalGap;
             int childY = y + verticalGap;
             g.drawLine(x, y + nodeRadius, childX, childY - nodeRadius);
-            drawNode(g, node.der, childX, childY, horizontalGap / 2);
+            drawNode(g, node.der, childX, childY, Math.max(horizontalGap / 2, nodeRadius + 5));
         }
     }
 }
